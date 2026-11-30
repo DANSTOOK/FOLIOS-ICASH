@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- Corrección de plataformas: el reporte ya no usa la configuración guardada en el navegador por la primera versión (plataformas puestas a mano que se imponían a la regla y ya no se podían ver; por ejemplo, Karen Neri salía como Administrativo) y la borra. Karen Neri, Jorge Ruiz, Nancy Muñoz y Jose Zamora quedan fijos en Glory, y quien no está en la lista toma la plataforma del grupo donde tiene la mayoría de sus folios.
 - Modo presentación sin huecos: cada diapositiva se agranda hasta llenar la pantalla (en cualquier tamaño, también al entrar a pantalla completa); las tablas largas se desplazan por dentro con su encabezado fijo; la dona va grande con la leyenda al lado; el resumen sin filtros y con más espacio para las plazas. Nuevo encabezado con región, fecha y nombre de la sección, y barra de avance arriba.
 - Tema azul en todo lo que no es alerta: botón Imprimir / PDF, Abrir en ServiceNow, filtros activos, buscador, flecha de orden, folio abierto en Casos activos, barras del Top, botón de regresar arriba. El rojo queda solo para folios en rojo, alertas y prioridad Crítico/Alto.
 - Semáforo único en todo el reporte (verde, amarillo y rojo con los mismos tonos en tabla por plaza, Indicadores, tarjetas de plaza y Casos activos), un poco más suave que el amarillo puro.

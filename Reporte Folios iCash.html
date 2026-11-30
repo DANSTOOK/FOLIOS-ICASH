@@ -1522,9 +1522,11 @@ const IMG_GLORY_FRENTE = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wB
 const PL_IC = { GLORY:'banknote', ADMVO:'briefcase', ATIS:'building', L2:'headset', ATI:'laptop', PFS:'wrench' };
 const plTag = p => `<span class="pl" style="--c:${plColor(p)}">${ic(PL_IC[p] || 'tag')}${PL[p]}</span>`;
 
-let cfg = { groups:{}, people:{}, thY:3, thR:7 };
-try { const s = JSON.parse(localStorage.getItem(LS)); if (s) cfg = Object.assign(cfg, s); } catch(e) {}
-const save = () => { try { localStorage.setItem(LS, JSON.stringify(cfg)); } catch(e) {} };
+// Semáforo fijo: amarillo 3-6 días, rojo 7 o más.
+// La primera versión guardaba en el navegador plataformas puestas a mano (por persona o grupo) que ya no se pueden ver
+// ni cambiar y se imponían a la regla (por ejemplo, Karen Neri salía como Administrativo). Ya no se usan y se borran.
+const cfg = { thY: 3, thR: 7 };
+try { localStorage.removeItem(LS); } catch (e) {}
 
 /* ===== lector .xlsx sin dependencias ===== */
 async function unzip(buf) {
@@ -1636,15 +1638,31 @@ const autoPlat = g => { const s = norm(g);
   if (/\badmin/.test(s)) return 'ADMVO';                 // OPV-Cajas Inteligentes Admin → Administrativo
   if (/cajas inteligentes|\b(l2|n2)\b|nivel 2|soporte/.test(s)) return 'L2';
   return 'ADMVO'; };
-// Personas con etiqueta fija (sin importar el grupo): ATI = Asesor TI, PFS TI = prestador de servicio de TI
+// Personas con etiqueta fija (sin importar el grupo): ATI = Asesor TI, PFS TI = prestador de servicio de TI,
+// GLORY = personal del proveedor Glory (grupo OPV-Cajas Inteligentes Proveedor)
 const PERSONAS = {
   ATI: ['David Luciano Ruvalcaba Bautista', 'Carlos Hector Villalobos Pacheco', 'Luis Daniel Fonseca Velazquez', 'Francisco Teran Pérez',
         'Christian Garcia Silva', 'Fernando Barraza Lopez', 'Octavio Montes Zamudio', 'Benjamin Ruiz Tadeo'],
   PFS: ['Jaime Daniel Bustos Mendez'],
+  GLORY: ['Karen Neri', 'Jorge Ruiz', 'Nancy Muñoz', 'Jose Zamora'],
 };
 const nombreClave = n => norm(n).replace(/\s+/g, ' ');   // sin acentos, mayúsculas ni espacios dobles
 const personaPlat = new Map(Object.entries(PERSONAS).flatMap(([p, ns]) => ns.map(n => [nombreClave(n), p])));
-const platOf = r => cfg.people[r.asignado] || personaPlat.get(nombreClave(r.asignado)) || cfg.groups[r.grupo] || autoPlat(r.grupo);
+// Para quien no está en la lista: su plataforma es la del grupo donde tiene la mayoría de sus folios
+// (si un folio de alguien de Glory cae en otro grupo, sigue contando como Glory)
+let platMayoria = new Map(), platMayoriaVer = -1;
+function mayoriaDe(asignado) {
+  if (platMayoriaVer !== dataVer) {
+    const cuenta = new Map();
+    all.forEach(r => { if (!r.asignado || r.asignado === 'Sin asignar') return;
+      const k = nombreClave(r.asignado), p = autoPlat(r.grupo), c = cuenta.get(k) || {}; c[p] = (c[p] || 0) + 1; cuenta.set(k, c); });
+    platMayoria = new Map([...cuenta].map(([k, c]) => { const [p, n] = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
+      const empate = Object.values(c).filter(v => v === n).length > 1; return [k, empate ? null : p]; }));
+    platMayoriaVer = dataVer;
+  }
+  return platMayoria.get(nombreClave(asignado)) || null;
+}
+const platOf = r => personaPlat.get(nombreClave(r.asignado)) || mayoriaDe(r.asignado) || autoPlat(r.grupo);
 const closed = /resuelt|cerrad|cancelad|resolved|closed|cancel/i;
 const sem = d => d == null ? '' : d >= cfg.thR ? 'r' : d >= cfg.thY ? 'y' : 'g';
 

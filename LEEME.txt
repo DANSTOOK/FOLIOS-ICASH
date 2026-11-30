@@ -27,6 +27,11 @@ CÁLCULOS
   Pacheco, Luis Daniel Fonseca Velazquez, Francisco Teran Pérez, Christian
   Garcia Silva, Fernando Barraza Lopez, Octavio Montes Zamudio, Benjamin Ruiz Tadeo.
   PFS TI (prestador de servicio de TI): Jaime Daniel Bustos Mendez.
+  Glory (proveedor): Karen Neri, Jorge Ruiz, Nancy Muñoz, Jose Zamora.
+- Quien no está en la lista toma la plataforma del grupo donde tiene la mayoría
+  de sus folios (si un folio suyo cae en otro grupo, no cambia de etiqueta).
+- La categoría del folio (ETV, Atoramientos, Contraseña...) es el tipo de falla y
+  es igual para todas las plataformas; por eso la plataforma se toma del grupo.
 - Solo cuenta folios activos (excluye Resuelto, Cerrado y Cancelado).
 
 SECCIONES

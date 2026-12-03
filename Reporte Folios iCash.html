@@ -6,7 +6,8 @@
 <title>Folios iCash</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- la letra se carga sin bloquear: si la red la bloquea o tarda, el reporte abre igual con la letra del sistema -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{
   --bg:#f3f5f8; --card:#fff; --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; --soft:#f9fafb;
@@ -129,7 +130,7 @@ table.xl{border-collapse:collapse;width:100%;font-family:Calibri,"Segoe UI",Aria
 .pzs{font-size:12.5px;color:var(--muted)}
 .xl td.who{text-align:left;font-weight:600}
 .xl tr.ps{cursor:pointer}
-.xl tr.ps:hover td:not(.pzc){filter:brightness(.95)}
+.xl tr.ps:hover td:not(.pzc){background-color:rgba(47,91,211,.05)}
 .xl tr.r td:not(.pzc){background:var(--red);color:#fff;font-weight:700}
 .xl tr.y td:not(.pzc){background:var(--yel);font-weight:700}
 .xl tr.tot td{background:var(--xl-head);font-weight:700;border-top:2px solid var(--xl-border)}
@@ -199,7 +200,7 @@ body{font-size:14.5px;-webkit-font-smoothing:antialiased;font-feature-settings:"
 svg.ic{width:var(--s,16px);height:var(--s,16px);flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
 
 /* encabezado */
-.bar{background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(8px);position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);box-shadow:none}
+.bar{background:#fff;position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);box-shadow:none}
 .bar-in{gap:14px!important;padding:14px 24px!important}
 .mark{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;
   background:linear-gradient(135deg,var(--brand),var(--brand-dark));box-shadow:0 4px 12px rgba(200,16,46,.28)}
@@ -267,7 +268,6 @@ a.sn:hover svg.ic{opacity:1;transform:translate(1px,-1px)}
 .brow .bf{border-radius:7px;background:linear-gradient(90deg,#6c9cf2,#3b7ddd);transition:width .8s var(--ease)}
 .brow.lead .bf{background:linear-gradient(90deg,#e0435c,var(--brand))}
 .leg li{border-radius:10px}
-#dist svg{filter:drop-shadow(0 4px 10px rgba(15,23,42,.08))}
 
 /* pantalla de carga */
 .mark+.ttl h1{margin:0}
@@ -582,7 +582,6 @@ body.compact #casesCard .tw{max-height:720px}
 
 /* ===== 6. ordenar: sin desvanecido, las filas se deslizan ===== */
 #cases.sorting tbody{animation:none!important}
-#cases tr.row{will-change:transform}
 
 /* ===== 8. mini barras de rezago que crecen ===== */
 .mb i{transform-origin:left center}
@@ -592,8 +591,8 @@ body.compact #casesCard .tw{max-height:720px}
 
 /* ===== 10. tarjetas que se elevan al pasar el mouse ===== */
 #app .card:not(.rv){transition:transform .25s var(--ease),box-shadow .25s var(--ease),border-color .25s}
-#app .card:hover{transform:translateY(-3px);box-shadow:0 4px 8px rgba(15,23,42,.05),0 18px 40px -12px rgba(15,23,42,.18);border-color:#dfe4ec}
-#app .card.rv.in:hover{transform:translateY(-3px)}
+/* al pasar el mouse solo se marca el borde (sin elevar la tarjeta: hacía lenta la página al moverse sobre las tablas) */
+#app .card:hover{border-color:#d4ddea}
 /* las tarjetas con tablas grandes no se mueven al pasar el mouse (se leen sin que brinque el contenido) */
 #app #casesCard:hover,#app #secPlazas:hover,#app #secPlat:hover{transform:none!important}
 
@@ -613,7 +612,7 @@ body.compact #casesCard .tw{max-height:720px}
 .st-lbl{font-size:12.5px!important;letter-spacing:1px!important}
 .sum-total b#sumNum{font-size:60px!important;font-weight:800;line-height:.95;letter-spacing:-2px}
 .st-date{white-space:nowrap;display:inline-flex;align-items:center;gap:5px;align-self:flex-start;margin:4px 0 6px;padding:2px 9px 2px 7px;border-radius:20px;
-  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);font-size:12px;font-weight:600;backdrop-filter:blur(2px)}
+  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);font-size:12px;font-weight:600}
 .st-date svg.ic{--s:13px;opacity:.9}
 .st-ring{width:78px!important;height:78px!important}
 .st-ring svg{width:78px!important;height:78px!important}
@@ -628,7 +627,7 @@ body.compact #casesCard .tw{max-height:720px}
 body.dark #bTheme svg{transform:rotate(180deg)}
 
 /* ===== encabezado que se compacta al bajar ===== */
-.bar-in,.mark,.bar h1,.bar small,.hbtn,.bell,.meta div{transition:all .25s var(--ease)}
+.bar-in,.mark,.bar h1,.bar small,.hbtn,.bell,.meta div{transition:padding .25s var(--ease),width .25s var(--ease),height .25s var(--ease),font-size .25s var(--ease),opacity .25s,background-color .15s,border-color .15s}
 body.scrolled .bar{box-shadow:0 6px 18px -8px rgba(15,23,42,.18)}
 body.scrolled .bar-in{padding-top:8px!important;padding-bottom:8px!important}
 body.scrolled .mark{width:34px;height:34px;border-radius:10px}
@@ -734,7 +733,7 @@ body.present #app .card.pcur{display:block;animation:slideIn .4s var(--ease) bot
 body.present .grid{display:block!important}
 @keyframes slideIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
 .pnav{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px;border-radius:14px;z-index:70;
-  background:rgba(15,23,42,.88);color:#fff;box-shadow:0 12px 32px rgba(0,0,0,.3);backdrop-filter:blur(6px)}
+  background:#0f172a;color:#fff;box-shadow:0 12px 32px rgba(0,0,0,.3)}
 .pnav span{min-width:56px;text-align:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
 .pbtn{width:38px;height:38px;border:0;border-radius:10px;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer}
 .pbtn:hover{background:rgba(255,255,255,.22)}
@@ -1176,7 +1175,7 @@ body.present .donut{flex-direction:row!important;justify-content:center;align-it
 body.present #dist svg{width:260px;height:260px}
 body.present #dist .leg{width:340px}
 .phead{position:fixed;top:0;left:0;right:0;z-index:70;display:flex;align-items:center;gap:14px;padding:12px 32px;
-  background:rgba(255,255,255,.88);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line)}
+  background:#fff;border-bottom:1px solid var(--line)}
 .phead .mark{width:38px;height:38px;border-radius:11px}
 .ph-t b{display:block;font-size:16px;letter-spacing:-.3px}
 .ph-t small{display:block;font-size:12px;color:var(--muted)}
@@ -1290,7 +1289,7 @@ body.dark .sum-side .pzt-lg .g{color:#9db8ff}body.dark .sum-side .pzt-lg .y{colo
    BARRA DE ACCIONES FIJA: siempre visible abajo mientras se recorre el reporte
    ===================================================================== */
 #barBtns{position:sticky;bottom:16px;z-index:25;width:max-content;max-width:calc(100% - 24px);margin:18px auto 0;padding:6px!important;gap:6px!important;
-  display:flex;flex-wrap:nowrap;justify-content:center;border-radius:16px;background:rgba(255,255,255,.86);backdrop-filter:saturate(1.4) blur(10px);
+  display:flex;flex-wrap:nowrap;justify-content:center;border-radius:16px;background:#fff;
   border:1px solid var(--line);box-shadow:0 12px 32px -10px rgba(15,23,42,.28)}
 #barBtns .btn{padding:9px 16px!important;border-radius:11px;white-space:nowrap}
 #barBtns .btn:not(.pri){background:transparent;border-color:transparent}
@@ -2318,16 +2317,20 @@ document.addEventListener('click', async e => {
 /* ===== 4. recuadro de detalle al pasar el mouse ===== */
 const tip = $('tip');
 function hideTip() { tip.classList.remove('show'); }
-document.addEventListener('mousemove', e => {
+// se actualiza una vez por cuadro (no en cada evento del mouse) y el tamaño del recuadro solo se mide cuando cambia su contenido
+let tipEv = null, tipRaf = 0, tipW = 0, tipH = 0;
+document.addEventListener('mousemove', e => { tipEv = e; if (!tipRaf) tipRaf = requestAnimationFrame(moverTip); }, { passive: true });
+function moverTip() {
+  tipRaf = 0; const e = tipEv; if (!e) return;
   const el = e.target.closest && e.target.closest('[data-tip]');
-  if (!el) return hideTip();
-  if (tip._el !== el) { tip.innerHTML = el.dataset.tip; tip._el = el; }
-  const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+  if (!el) { if (tip._el) { tip._el = null; hideTip(); } return; }
+  if (tip._el !== el) { tip.innerHTML = el.dataset.tip; tip._el = el; tipW = tip.offsetWidth; tipH = tip.offsetHeight; }
+  const pad = 14, w = tipW, h = tipH;
   let x = e.clientX + pad, y = e.clientY + pad;
   if (x + w > innerWidth - 8) x = e.clientX - w - pad;
   if (y + h > innerHeight - 8) y = e.clientY - h - pad;
   tip.style.transform = `translate(${x}px,${y}px)`; tip.classList.add('show');
-});
+}
 document.addEventListener('scroll', hideTip, { passive: true });
 
 /* ===== regresar arriba: aparece al bajar en la página ===== */

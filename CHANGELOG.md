@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- Optimización (el reporte se sentía lento): sin efecto de vidrio esmerilado en encabezado, barra de acciones y presentación; las filas de Casos activos ya no se tratan cada una como capa aparte; sin sombras con filtro en la dona ni en la tabla por plaza; las tarjetas ya no se elevan al pasar el mouse; el recuadro de detalle se actualiza una vez por cuadro; y la letra de internet se carga sin bloquear (si la red la bloquea, el reporte abre igual al instante).
 - Tarjetas de plaza en azul: 0-2 días azul claro, 3-6 días azul medio y el rojo solo para 7+ días; fondo, nombre y número de cada tarjeta en tonos de azul.
 - Barra de acciones fija abajo (Cargar otro archivo, Exportar a Excel, Imprimir / PDF) que se ve mientras se recorre el reporte; en celular solo con iconos y oculta en el modo presentación.
 - Iconos por tipo de incidencia en el Top y en Casos activos: monedas (Atoramiento Monedas), billete (Atoramientos), candado (Contraseña), camión (ETV/Remesas), encendido (Encendido), cartera (Retiros), entre otros.

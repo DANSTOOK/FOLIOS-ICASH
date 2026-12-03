@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- Tarjetas de plaza en azul: 0-2 días azul claro, 3-6 días azul medio y el rojo solo para 7+ días; fondo, nombre y número de cada tarjeta en tonos de azul.
 - Barra de acciones fija abajo (Cargar otro archivo, Exportar a Excel, Imprimir / PDF) que se ve mientras se recorre el reporte; en celular solo con iconos y oculta en el modo presentación.
 - Iconos por tipo de incidencia en el Top y en Casos activos: monedas (Atoramiento Monedas), billete (Atoramientos), candado (Contraseña), camión (ETV/Remesas), encendido (Encendido), cartera (Retiros), entre otros.
 - Iniciales de cada persona en un círculo del color de su plataforma, en la tabla por plaza y en Casos activos.

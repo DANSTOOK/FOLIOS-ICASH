@@ -1261,6 +1261,32 @@ body.dark .leg li{background:#16223a;border-color:#2a3a58}
 body.dark .leg li:hover{background:#1c2b48;border-color:#3d5a94}
 
 /* =====================================================================
+   TARJETAS DE PLAZA EN AZUL: 0-2 días azul claro, 3-6 azul medio y el rojo solo para 7+ (lo que está en rojo)
+   ===================================================================== */
+.sum-side .pzt{background:#f6f9ff;border-color:#dfe8ff}
+.sum-side .pzt:hover{background:#fff;border-color:#b9cdf6}
+.sum-side .pzt-n{color:#3b4f7a}
+.sum-side .pzt-num{color:var(--acc-dark)}
+.sum-side .pzt-bar{background:#e6edfb}
+.sum-side .pzt-bar i.g,.sum-side .pzt-lg .g i,.sum-side .lg i.lg-g{background:#b9cdf6!important}
+.sum-side .pzt-bar i.y,.sum-side .pzt-lg .y i,.sum-side .lg i.lg-y{background:#5b8cff!important;box-shadow:none}
+.sum-side .pzt-lg .g{color:#5b7fd6}
+.sum-side .pzt-lg .y{color:var(--acc)}
+.sum-side .pzt-lg .r{color:var(--sem-r)}
+/* tarjeta elegida (azul marino) */
+.sum-side .pzt.on .pzt-bar{background:rgba(255,255,255,.18)}
+.sum-side .pzt.on .pzt-bar i.g,.sum-side .pzt.on .pzt-lg .g i{background:rgba(255,255,255,.55)!important}
+.sum-side .pzt.on .pzt-bar i.y,.sum-side .pzt.on .pzt-lg .y i{background:#9ab8ff!important}
+.sum-side .pzt.on .pzt-bar i.r,.sum-side .pzt.on .pzt-lg .r i{background:#ff6b81!important}
+.sum-side .pzt.on .pzt-lg .g{color:#dbe6ff!important}.sum-side .pzt.on .pzt-lg .y{color:#c7d6ff!important}.sum-side .pzt.on .pzt-lg .r{color:#fecaca!important}
+body.dark .sum-side .pzt{background:#16223a;border-color:#2a3a58}
+body.dark .sum-side .pzt-n{color:#b6c2d6}
+body.dark .sum-side .pzt-num{color:#c7d6ff}
+body.dark .sum-side .pzt-bar{background:#0f182b}
+body.dark .sum-side .pzt-bar i.g,body.dark .sum-side .pzt-lg .g i,body.dark .sum-side .lg i.lg-g{background:#3d5a94!important}
+body.dark .sum-side .pzt-lg .g{color:#9db8ff}body.dark .sum-side .pzt-lg .y{color:#a9c1ff}body.dark .sum-side .pzt-lg .r{color:#ff8fa3}
+
+/* =====================================================================
    BARRA DE ACCIONES FIJA: siempre visible abajo mientras se recorre el reporte
    ===================================================================== */
 #barBtns{position:sticky;bottom:16px;z-index:25;width:max-content;max-width:calc(100% - 24px);margin:18px auto 0;padding:6px!important;gap:6px!important;

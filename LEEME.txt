@@ -54,7 +54,8 @@ FUNCIONES
   guarda en ese navegador.
 - Casos activos: clic en una fila abre su detalle (uno a la vez; clic afuera o Esc lo cierra).
   El icono junto al folio copia el número; la campanita marca los folios en alerta.
-- Cada sección tiene "Copiar imagen" y "Descargar imagen". La imagen sale completa
+- Cada sección tiene "Copiar imagen" y "Descargar imagen". El panel azul del total
+  también, por separado (botones en su esquina al pasar el mouse). La imagen sale completa
   (todas las filas y todas las incidencias del Top) y su pie indica los filtros aplicados.
 - Al final: Cargar otro archivo, Exportar a Excel (CSV) e Imprimir / PDF.
 

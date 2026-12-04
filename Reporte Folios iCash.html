@@ -1285,6 +1285,14 @@ body.dark .sum-side .pzt-bar{background:#0f182b}
 body.dark .sum-side .pzt-bar i.g,body.dark .sum-side .pzt-lg .g i,body.dark .sum-side .lg i.lg-g{background:#3d5a94!important}
 body.dark .sum-side .pzt-lg .g{color:#9db8ff}body.dark .sum-side .pzt-lg .y{color:#a9c1ff}body.dark .sum-side .pzt-lg .r{color:#ff8fa3}
 
+/* copiar / descargar solo el panel del total: botones en la esquina, aparecen al pasar el mouse */
+.sumcard .st-shot{position:absolute;top:10px;right:10px;z-index:3;display:flex;gap:4px;margin:0!important;padding:0!important;border:0!important;opacity:0;transition:opacity .2s}
+.sum-total:hover .st-shot,.st-shot:focus-within{opacity:1}
+@media (hover:none){.sumcard .st-shot{opacity:1}}
+.sumcard .st-shot .btn,body.dark .sumcard .st-shot .btn{width:28px;height:28px;padding:0!important;display:inline-grid;place-items:center;border-radius:8px;font-size:0;
+  background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.28)!important;color:#fff!important;box-shadow:none!important}
+.sumcard .st-shot .btn:hover,body.dark .sumcard .st-shot .btn:hover{background:rgba(255,255,255,.28)!important}
+
 /* =====================================================================
    BARRA DE ACCIONES FIJA: siempre visible abajo mientras se recorre el reporte
    ===================================================================== */
@@ -1440,8 +1448,10 @@ body.dark .av.sin{background:#22314c;color:#b6c2d6}
 
     <section class="card sumcard" id="secSum" data-name="resumen-region">
       <div class="sum-row">
-        <div class="sum-total">
+        <div class="sum-total" data-name="total-ci-sin-resolver" data-shot-root>
           <span class="st-bg" aria-hidden="true"><i class="orb"></i></span>
+          <!-- copiar / descargar solo este panel -->
+          <div class="shot noprint st-shot"><button class="btn sm" data-act="copy" title="Copiar imagen del total" aria-label="Copiar imagen del total"><i data-ic="copy"></i></button><button class="btn sm" data-act="png" title="Descargar imagen del total" aria-label="Descargar imagen del total"><i data-ic="download"></i></button></div>
           <div class="st-txt">
             <span class="st-lbl">CI sin resolver</span>
             <span class="st-date" id="sumDate"><i data-ic="calendar" data-s="13"></i><span>al —</span></span>
@@ -2236,7 +2246,11 @@ async function cardToBlob(card) {
   if (card.id === 'secTop' && topRows.length) clone.querySelector('#top').innerHTML = topHtml(topRows, true, false).html;
   // pie: filtros aplicados + archivo y fecha
   const ft = document.createElement('div'); ft.className = 'img-foot';
-  ft.innerHTML = `<div>${esc(filtrosTxt(card))}</div><div>${esc(footText())}</div>`; clone.appendChild(ft);
+  ft.innerHTML = `<div>${esc(filtrosTxt(card))}</div><div>${esc(footText())}</div>`;
+  // un panel suelto (como el total azul) va dentro de un contenedor para que el pie quede abajo y no dentro del panel
+  const esPanel = !card.classList.contains('card'), root = esPanel ? document.createElement('div') : clone;
+  if (esPanel) root.appendChild(clone);
+  root.appendChild(ft);
   clone.querySelectorAll('.noprint,.shot').forEach(n => n.remove());
   clone.querySelectorAll('.tw').forEach(n => { n.style.overflow = 'visible'; n.style.maxHeight = 'none'; });
   clone.querySelectorAll('.more').forEach(n => n.remove());
@@ -2244,6 +2258,7 @@ async function cardToBlob(card) {
   // Casos activos se dibuja más ancho para que las celdas no se partan en muchas líneas
   const w = Math.ceil(Math.max(card.offsetWidth, tbl ? tbl.scrollWidth + 50 : 0, card.id === 'casesCard' ? 1320 : 0));
   Object.assign(clone.style, { width: w + 'px', margin: '0', boxShadow: 'none' });
+  if (esPanel) root.style.width = w + 'px';
   // La imagen no puede usar la letra descargada de internet (Inter): se mide y se dibuja con la misma letra del sistema
   // y el mismo tamaño base, para que lo medido coincida con lo dibujado (si no, la imagen sale cortada o con espacio de más).
   const FONT = `*{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif!important}`;
@@ -2252,9 +2267,9 @@ async function cardToBlob(card) {
   const host = document.createElement('div'); host.className = 'shot-root' + compact;
   host.style.cssText = `position:fixed;left:-100000px;top:0;width:${w}px;${BASE}`;
   const hs = document.createElement('style'); hs.textContent = '.shot-root ' + FONT; host.appendChild(hs);
-  host.appendChild(clone); document.body.appendChild(host);
-  const h = Math.ceil(clone.offsetHeight);
-  const html = new XMLSerializer().serializeToString(clone);
+  host.appendChild(root); document.body.appendChild(host);
+  const h = Math.ceil(root.offsetHeight);
+  const html = new XMLSerializer().serializeToString(root);
   host.remove();
   // la vista compacta se respeta en la imagen
   const cssImg = css.replace(/body\.compact/g, '.shot-root.compact') + '\n' + FONT;
@@ -2281,7 +2296,7 @@ function filtrosTxt(card) {
   const f = [];
   if (F.region) f.push(F.region);
   if (F.plaza) f.push(F.plaza);
-  if (F.plat && card.id !== 'secSum' && card.id !== 'secPlat') f.push(PL[F.plat]);
+  if (F.plat && card.id !== 'secSum' && card.id !== 'secPlat' && !card.classList.contains('sum-total')) f.push(PL[F.plat]);
   if (card.id === 'casesCard') {
     if (F.asig) f.push(`${F.asig.a} (${PL[F.asig.p]})`);
     if (F.falla) f.push(F.falla);
@@ -2291,7 +2306,8 @@ function filtrosTxt(card) {
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b || b.classList.contains('busy')) return;
-  const card = b.closest('.card'), name = `${card.dataset.name || 'reporte'}_${iso(corteDate())}.png`;
+  // la imagen es de la sección del botón (o de un panel marcado con data-shot-root, como el total azul)
+  const card = b.closest('[data-shot-root], .card'), name = `${card.dataset.name || 'reporte'}_${iso(corteDate())}.png`;
   // mientras se genera: el botón gira y no acepta otro clic
   const svg0 = b.querySelector('svg'), icon0 = svg0 ? svg0.outerHTML : '';
   b.classList.add('busy'); if (svg0) svg0.outerHTML = ic('loader').replace('class="ic"', 'class="ic spin"');

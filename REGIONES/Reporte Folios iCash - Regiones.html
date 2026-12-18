@@ -1347,6 +1347,36 @@ body.dark .fal-in svg.ic{color:#9db8ff}
 body.compact .av{width:20px;height:20px;font-size:9px}
 body.dark .av{background:color-mix(in srgb,var(--c) 28%,#0f182b);color:color-mix(in srgb,var(--c) 40%,#fff);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 45%,#0f182b)}
 body.dark .av.sin{background:#22314c;color:#b6c2d6}
+
+/* =====================================================================
+   VERSIÓN REGIONES: se acomoda a cualquier cantidad de plazas y personas
+   ===================================================================== */
+/* tarjetas de plaza: con más de 4 plazas las columnas se acomodan solas según el ancho (mínimo 150 px cada una) */
+.sum-pz.muchas{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}
+/* con más de 6 plazas las tarjetas son más compactas */
+.sum-pz.compactas{gap:6px!important}
+.sum-pz.compactas .pzt{padding:6px 9px 6px!important}
+.sum-pz.compactas .pzt-num{font-size:19px!important}
+.sum-pz.compactas .pzt-n{font-size:11.5px}
+/* tarjeta "Ver las N plazas" */
+.pzt-mas{align-items:center;justify-content:center;text-align:center;gap:3px!important;border-style:dashed!important;background:transparent!important;color:var(--acc-dark)}
+.pzt-mas b{font-size:13px}
+.pzt-mas small{font-size:11px;color:var(--muted)}
+.pzt-mas svg.ic{color:var(--acc)}
+.pzt-mas:hover{background:var(--acc-50)!important;border-color:var(--acc)!important}
+.sum-pz.has-on .pzt-mas{opacity:1!important}
+body.dark .pzt-mas{color:#a9c1ff}
+/* el panel azul del total no se estira de más cuando hay muchas filas de plazas */
+.sum-total{max-height:280px}
+/* dona con muchas plazas: leyenda más compacta y con desplazamiento */
+#dist .leg.muchas{max-height:380px;overflow:auto;padding-right:4px;gap:4px}
+#dist .leg.muchas li{padding:5px 10px!important;font-size:13px!important}
+body.present #dist .leg.muchas{max-height:calc(100vh - 260px)}
+/* tabla por plaza: con muchas plazas y personas no se hace kilométrica; se desplaza por dentro con el encabezado fijo */
+#secPlazas .piv-w{max-height:720px;overflow:auto}
+#piv thead th{position:sticky;top:0;z-index:2}
+#piv td.pzc{position:relative}
+@media print{#secPlazas .piv-w{max-height:none!important;overflow:visible!important}}
 </style>
 </head>
 <body>
@@ -1609,7 +1639,10 @@ const PL_SHORT = { GLORY:'Glory', ADMVO:'Admvo', ATIS:'ATIS', L2:'L2', ATI:'ATI'
 // colores de la dona: 12 distintos; si hubiera más plazas se generan tonos nuevos (nunca se repiten)
 const COLORS = ['#3b7ddd','#d6336c','#f5a524','#2fb36d','#7b5cd6','#14a3b8','#e8590c','#868e96','#1e3a8a','#94b81c','#b5179e','#8d6e63'];
 // dona en tonos de azul del tema: la plaza con más folios en el azul más oscuro y la de menos en el más claro (nunca se repiten)
-const colorAt = (i, n) => { const k = n > 1 ? i / (n - 1) : 0; return `hsl(${Math.round(226 - k * 8)} ${Math.round(68 - k * 6)}% ${Math.round(27 + k * 48)}%)`; };
+// con muchas plazas (más de 6) los tonos alternan oscuro / claro y van de azul a azul verdoso, para que dos rebanadas vecinas no se confundan
+const colorAt = (i, n) => { const k = n > 1 ? i / (n - 1) : 0;
+  if (n <= 6) return `hsl(${Math.round(226 - k * 8)} ${Math.round(68 - k * 6)}% ${Math.round(27 + k * 48)}%)`;
+  return `hsl(${Math.round(228 - k * 34)} ${Math.round(66 - k * 8)}% ${Math.round((i % 2 ? 58 : 30) + k * 14)}%)`; };
 const LS = 'icash-folios-cfg-v1';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1751,10 +1784,14 @@ function tipoIncidencia(desc, cat) {
 // Plataforma por grupo de asignación:
 //   ATIS → ATIS · Proveedor/Glory → Glory
 //   OPV-Cajas Inteligentes (sin "Proveedor") → L2 Soporte · L2/N2/Soporte → L2 Soporte · resto → Administrativo
+// Para otras regiones (sin lista de personas) también se reconoce por grupo:
+//   "OPV-Soporte Plazas" → ATI (asesores de TI) · "OPV-Prov <plaza>" → PFS TI (prestador de servicio de TI de la plaza)
 const autoPlat = g => { const s = norm(g);
   if (/\batis\b/.test(s)) return 'ATIS';
   if (/glory|proveedor/.test(s)) return 'GLORY';
+  if (/\bprov\b/.test(s)) return 'PFS';                  // OPV-Prov Tijuana Centro → PFS TI
   if (/\badmin/.test(s)) return 'ADMVO';                 // OPV-Cajas Inteligentes Admin → Administrativo
+  if (/soporte plazas/.test(s)) return 'ATI';            // OPV-Soporte Plazas → ATI (Asesor TI)
   if (/cajas inteligentes|\b(l2|n2)\b|nivel 2|soporte/.test(s)) return 'L2';
   return 'ADMVO'; };
 // Personas con etiqueta fija (sin importar el grupo): ATI = Asesor TI, PFS TI = prestador de servicio de TI,
@@ -1839,6 +1876,7 @@ const intro = () => $('app').classList.contains('intro');
 const animateCounts = root => { if (!intro()) return; root.querySelectorAll('[data-count]').forEach(el => { el._cv = 0; countUp(el, +el.dataset.count, 650); }); };
 
 /* ===== tarjeta resumen: Región · Plazas · CI sin resolver ===== */
+let verPlazas = false;   // regiones con más de 8 plazas: mostrar todas las tarjetas o solo las 7 con más folios
 function renderSum(rows) {
   const regiones = uniq(all.filter(r => !closed.test(r.estado)).map(r => r.region));
   const sr = $('selRegion');
@@ -1874,15 +1912,25 @@ function renderSum(rows) {
   $('sumLg').innerHTML = `<span class="lg"><i class="lg-g"></i>0-${cfg.thY - 1} días <i class="lg-y"></i>${cfg.thY}-${cfg.thR - 1} <i class="lg-r"></i>${cfg.thR}+</span>`;
   const seg = (n, k) => n ? `<i class="${k}" style="flex:${n}"></i>` : '';
   const cnt = (n, k, t) => `<span class="${k}${n ? '' : ' cero'}" title="${n} ${t}"><i></i>${n}</span>`;
-  $('sumPz').innerHTML = pzs.map(x => `<button type="button" class="pzt${F.plaza === x.p ? ' on' : ''}" data-pz="${esc(x.p)}" aria-label="${esc(x.p)}: ${x.n} folios, ${x.r} en rojo" data-tip="${tipFor(x.p, x.fr, rows.length)}">
+  // regiones con más de 8 plazas: se muestran las 7 con más folios (más la elegida) y una tarjeta para ver todas
+  const MAX_PZ = 7, muchas = pzs.length > MAX_PZ + 1;   // 7 plazas + la tarjeta "Ver todas" = 2 filas parejas de 4
+  const visibles = !muchas || verPlazas ? pzs : pzs.filter((x, i) => i < MAX_PZ || x.p === F.plaza);
+  $('sumPz').innerHTML = visibles.map(x => `<button type="button" class="pzt${F.plaza === x.p ? ' on' : ''}" data-pz="${esc(x.p)}" aria-label="${esc(x.p)}: ${x.n} folios, ${x.r} en rojo" data-tip="${tipFor(x.p, x.fr, rows.length)}">
       <span class="pzt-h"><span class="pzt-n">${esc(x.p.replace(/^Plaza\s+/i, ''))}</span><span class="pzt-pct">${Math.round(x.n * 100 / tot)}%</span></span>
       <b class="pzt-num">${x.n}</b>
       <span class="pzt-bar">${seg(x.g, 'g')}${seg(x.y, 'y')}${seg(x.r, 'r')}</span>
-      <span class="pzt-lg">${cnt(x.g, 'g', 'en verde')}${cnt(x.y, 'y', 'en amarillo')}${cnt(x.r, 'r', 'en rojo')}</span></button>`).join('');
-  // columnas: tantas como plazas hasta 4 (con más, se reparten en filas parejas)
+      <span class="pzt-lg">${cnt(x.g, 'g', 'en verde')}${cnt(x.y, 'y', 'en amarillo')}${cnt(x.r, 'r', 'en rojo')}</span></button>`).join('') +
+    (muchas ? `<button type="button" class="pzt pzt-mas noprint" data-mas="1">${verPlazas
+      ? `${ic('up', 16)}<b>Ver menos</b><small>Solo las ${MAX_PZ} con más folios</small>`
+      : `${ic('pin', 16)}<b>Ver las ${pzs.length} plazas</b><small>+${pzs.length - visibles.length} más</small>`}</button>` : '');
+  // columnas: hasta 4 plazas, una columna por plaza; con más, se acomodan solas según el ancho del panel
   $('sumPz').classList.toggle('has-on', !!F.plaza);   // con una plaza elegida, las demás se atenúan
+  // hasta 4: una fila · de 5 a 8: dos filas parejas (6 = 3 y 3) · más de 8: columnas automáticas según el ancho
+  $('sumPz').classList.toggle('muchas', pzs.length > 8);
+  $('sumPz').classList.toggle('compactas', pzs.length > 6);
   $('sumPz').style.setProperty('--pzc', pzs.length <= 4 ? Math.max(1, pzs.length) : Math.min(4, Math.ceil(pzs.length / 2)));
-  $('sumPz').querySelectorAll('.pzt').forEach(b => b.onclick = () => { F.plaza = F.plaza === b.dataset.pz ? '' : b.dataset.pz; limpiarDetalle(); render(); });
+  $('sumPz').querySelectorAll('.pzt:not(.pzt-mas)').forEach(b => b.onclick = () => { F.plaza = F.plaza === b.dataset.pz ? '' : b.dataset.pz; limpiarDetalle(); render(); });
+  const mas = $('sumPz').querySelector('.pzt-mas'); if (mas) mas.onclick = () => { verPlazas = !verPlazas; render(); };
 }
 // esfera blanca del panel del total: sigue al mouse con un movimiento suave (se va quedando atrás y alcanza);
 // al salir regresa a descansar detrás del número. Solo se anima mientras se mueve.
@@ -2003,7 +2051,7 @@ function renderDist(rows) {
   svg += `</g>`;
   svg += `<text id="dnNum" x="${C}" y="${C + 4}" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937" pointer-events="none">${rows.length}</text><text id="dnLbl" x="${C}" y="${C + 22}" text-anchor="middle" font-size="12" fill="#6b7280" pointer-events="none">folios</text>`;
   $('dist').innerHTML = `<svg width="184" height="184" viewBox="0 0 184 184" role="img" aria-label="Folios por plaza">${svg}</svg>
-    <ul class="leg">${c.map((x, i) => `<li data-p="${esc(x.p)}" data-tip="${tipOf(x)}" class="${F.plaza === x.p ? 'on' : ''}"><span class="sw" style="background:${colorAt(i, c.length)}"></span>${esc(x.p.replace(/^Plaza\s+/i, ''))}<span class="num">${x.n}</span><span class="pct">${Math.round(x.n * 100 / tot)}%</span></li>`).join('')}</ul>`;
+    <ul class="leg${c.length > 6 ? ' muchas' : ''}">${c.map((x, i) => `<li data-p="${esc(x.p)}" data-tip="${tipOf(x)}" class="${F.plaza === x.p ? 'on' : ''}"><span class="sw" style="background:${colorAt(i, c.length)}"></span>${esc(x.p.replace(/^Plaza\s+/i, ''))}<span class="num">${x.n}</span><span class="pct">${Math.round(x.n * 100 / tot)}%</span></li>`).join('')}</ul>`;
   // centro dinámico: al pasar por una plaza, el centro muestra sus folios
   const setCenter = (n, lbl, col) => { const a = $('dnNum'), b = $('dnLbl'); if (!a) return;
     a.textContent = n; b.textContent = lbl; a.style.fill = col || ''; a.classList.remove('dn-pop'); void a.getBBox(); a.classList.add('dn-pop'); };

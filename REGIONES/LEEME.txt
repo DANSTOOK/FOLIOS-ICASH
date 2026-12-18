@@ -9,3 +9,19 @@ sin modificar el reporte principal:
 
 Los cambios de esta carpeta se guardan en la rama "regiones" del repositorio.
 Cuando la versión para regiones esté lista y probada, se integra a "main".
+
+CAMBIOS EN ESTA VERSIÓN (cualquier cantidad de plazas y personas)
+- Tarjetas de plaza: hasta 4 plazas en una fila; de 5 a 8 en dos filas parejas
+  (6 plazas = 3 y 3); con más de 8 se muestran las 7 con más folios y una
+  tarjeta "Ver las N plazas" para desplegar todas (y "Ver menos" para volver).
+  Si se elige una plaza que estaba escondida, se muestra igual.
+- Con más de 6 plazas las tarjetas son más compactas.
+- Distribución por plaza: con más de 6 plazas los tonos de azul alternan
+  oscuro / claro para que dos rebanadas vecinas no se confundan, y la leyenda
+  se desplaza por dentro.
+- Tabla por plaza, asignado y plataforma: altura máxima con desplazamiento y
+  encabezado fijo (en otras regiones puede tener cientos de filas).
+- Plataforma por grupo para regiones sin lista de personas:
+  "OPV-Soporte Plazas" -> ATI (Asesor TI) y "OPV-Prov <plaza>" -> PFS TI.
+- Probado con regiones de prueba de 5 a 16 plazas, ~45 personas y 3 regiones
+  en el mismo archivo (selector de región).

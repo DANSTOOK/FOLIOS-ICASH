@@ -25,3 +25,19 @@ CAMBIOS EN ESTA VERSIÓN (cualquier cantidad de plazas y personas)
   "OPV-Soporte Plazas" -> ATI (Asesor TI) y "OPV-Prov <plaza>" -> PFS TI.
 - Probado con regiones de prueba de 5 a 16 plazas, ~45 personas y 3 regiones
   en el mismo archivo (selector de región).
+
+AJUSTE AUTOMÁTICO PARA REGIONES GRANDES
+- Tarjetas de plaza MINI (la mitad de alto: nombre, total y barra) cuando se ven
+  varias regiones a la vez ("Todas las regiones") o hay más de 8 plazas; se
+  muestran 11 + "Ver las N plazas" en filas parejas de 4. Al elegir una región
+  con pocas plazas vuelven al tamaño normal.
+- Distribución por plaza: con más de 10 plazas, la dona muestra las 9 con más
+  folios y junta el resto en "Otras"; la leyenda sigue listando todas.
+- Tabla por plaza: más compacta cuando tiene más de 40 filas.
+- Casos activos: se dibujan 150 folios y un botón "Mostrar 150 más" (para que
+  no se haga lenta con miles de folios); vuelve a 150 al cambiar filtros u orden.
+- Pestañas de plataforma: si no caben, usan nombre corto (Admvo, L2, PFS) antes
+  de partirse en dos filas.
+- Total de 4 cifras (1,000 o más folios) con número más chico para caber.
+- Portada del PDF: con más de 10 plazas lista 9 y "Otras N plazas".
+- Probado con 1,400 folios, 16 plazas y 3 regiones.

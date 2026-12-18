@@ -1366,6 +1366,34 @@ body.dark .av.sin{background:#22314c;color:#b6c2d6}
 .pzt-mas:hover{background:var(--acc-50)!important;border-color:var(--acc)!important}
 .sum-pz.has-on .pzt-mas{opacity:1!important}
 body.dark .pzt-mas{color:#a9c1ff}
+/* tarjetas MINI (varias regiones o más de 8 plazas): la mitad de alto, solo nombre, total y barra */
+.sum-pz.mini{gap:6px!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+@container (max-width:560px){.sum-pz.mini{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@container (max-width:420px){.sum-pz.mini{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.sum-pz.mini .pzt{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;row-gap:4px;padding:6px 10px 7px!important;border-radius:9px!important}
+.sum-pz.mini .pzt-h{min-width:0}
+.sum-pz.mini .pzt-n{font-size:12px}
+.sum-pz.mini .pzt-pct,.sum-pz.mini .pzt-lg{display:none!important}
+.sum-pz.mini .pzt-num{font-size:15px!important;line-height:1;grid-column:2;grid-row:1}
+.sum-pz.mini .pzt-bar{grid-column:1 / -1;height:5px!important;margin:0!important}
+.sum-pz.mini .pzt-mas{display:flex!important;flex-direction:row;gap:6px!important;padding:6px 10px!important}
+.sum-pz.mini .pzt-mas small{display:none}
+.sum-pz.mini .pzt-mas b{font-size:12px}
+/* pestañas de plataforma: nombre corto cuando no caben (antes de partirse en dos filas) */
+#seg .ls{display:none}
+#seg.corto .lf{display:none}
+#seg.corto .ls{display:inline}
+/* total con 4 cifras (regiones grandes) */
+.sum-total b#sumNum.n4{font-size:40px!important;letter-spacing:-1.5px}
+/* dona: separador de "Otras plazas" en la leyenda */
+#dist .leg li.leg-sep{border:0!important;background:none!important;padding:8px 4px 2px!important;font-size:11px!important;font-weight:700;
+  color:var(--muted);text-transform:uppercase;letter-spacing:.5px;cursor:default}
+#dist .leg li.leg-sep:hover{transform:none}
+/* tabla por plaza compacta cuando hay más de 40 filas */
+#piv.denso td{padding-top:3px!important;padding-bottom:3px!important;font-size:13px}
+#piv.denso .av{width:20px;height:20px;font-size:9px}
+#piv.denso .pl{padding:1px 8px 1px 6px;font-size:11.5px}
+#piv.denso .d{padding:1px 6px;min-width:30px;font-size:12px}
 /* el panel azul del total no se estira de más cuando hay muchas filas de plazas */
 .sum-total{max-height:280px}
 /* dona con muchas plazas: leyenda más compacta y con desplazamiento */
@@ -1890,7 +1918,8 @@ function renderSum(rows) {
   const sel = F.plaza ? rows.filter(r => r.plaza === F.plaza) : rows;
   $('sumDate').lastElementChild.textContent = 'al ' + corteDate().toLocaleDateString('es-MX', { day:'numeric', month:'short', year:'numeric' });
   countUp($('sumNum'), sel.length, 800);
-  $('sumNum').classList.toggle('n3', sel.length >= 100);   // 3 cifras: un poco más chico para que quepa en el panel
+  $('sumNum').classList.toggle('n3', sel.length >= 100 && sel.length < 1000);   // 3 cifras: un poco más chico para que quepa en el panel
+  $('sumNum').classList.toggle('n4', sel.length >= 1000);                       // 4 cifras (regiones grandes): más chico aún
   // anillo: % de folios en rojo (7+ días)
   const pct = sel.length ? Math.round(sel.filter(r => sem(r.rezago) === 'r').length * 100 / sel.length) : 0;
   const C = 2 * Math.PI * 27, ring = $('sumRing');
@@ -1912,8 +1941,12 @@ function renderSum(rows) {
   $('sumLg').innerHTML = `<span class="lg"><i class="lg-g"></i>0-${cfg.thY - 1} días <i class="lg-y"></i>${cfg.thY}-${cfg.thR - 1} <i class="lg-r"></i>${cfg.thR}+</span>`;
   const seg = (n, k) => n ? `<i class="${k}" style="flex:${n}"></i>` : '';
   const cnt = (n, k, t) => `<span class="${k}${n ? '' : ' cero'}" title="${n} ${t}"><i></i>${n}</span>`;
-  // regiones con más de 8 plazas: se muestran las 7 con más folios (más la elegida) y una tarjeta para ver todas
-  const MAX_PZ = 7, muchas = pzs.length > MAX_PZ + 1;   // 7 plazas + la tarjeta "Ver todas" = 2 filas parejas de 4
+  // REGLA: con varias regiones a la vista ("Todas las regiones") o más de 8 plazas, las tarjetas se simplifican
+  // a la mitad del tamaño (nombre, total y barra) para no saturar; el detalle sigue en el recuadro al pasar el mouse
+  const mini = pzs.length > 8 || (regiones.length > 1 && !F.region);
+  // se muestran las primeras (más la elegida) y una tarjeta para ver todas:
+  // normales 7 + "Ver todas" = 2 filas de 4 · mini 11 + "Ver todas" = 3 filas de 4
+  const MAX_PZ = mini ? 11 : 7, muchas = pzs.length > MAX_PZ + 1;
   const visibles = !muchas || verPlazas ? pzs : pzs.filter((x, i) => i < MAX_PZ || x.p === F.plaza);
   $('sumPz').innerHTML = visibles.map(x => `<button type="button" class="pzt${F.plaza === x.p ? ' on' : ''}" data-pz="${esc(x.p)}" aria-label="${esc(x.p)}: ${x.n} folios, ${x.r} en rojo" data-tip="${tipFor(x.p, x.fr, rows.length)}">
       <span class="pzt-h"><span class="pzt-n">${esc(x.p.replace(/^Plaza\s+/i, ''))}</span><span class="pzt-pct">${Math.round(x.n * 100 / tot)}%</span></span>
@@ -1927,7 +1960,8 @@ function renderSum(rows) {
   $('sumPz').classList.toggle('has-on', !!F.plaza);   // con una plaza elegida, las demás se atenúan
   // hasta 4: una fila · de 5 a 8: dos filas parejas (6 = 3 y 3) · más de 8: columnas automáticas según el ancho
   $('sumPz').classList.toggle('muchas', pzs.length > 8);
-  $('sumPz').classList.toggle('compactas', pzs.length > 6);
+  $('sumPz').classList.toggle('compactas', pzs.length > 6 && !mini);
+  $('sumPz').classList.toggle('mini', mini);
   $('sumPz').style.setProperty('--pzc', pzs.length <= 4 ? Math.max(1, pzs.length) : Math.min(4, Math.ceil(pzs.length / 2)));
   $('sumPz').querySelectorAll('.pzt:not(.pzt-mas)').forEach(b => b.onclick = () => { F.plaza = F.plaza === b.dataset.pz ? '' : b.dataset.pz; limpiarDetalle(); render(); });
   const mas = $('sumPz').querySelector('.pzt-mas'); if (mas) mas.onclick = () => { verPlazas = !verPlazas; render(); };
@@ -1955,7 +1989,7 @@ $('sumReset').onclick = () => { F.plaza = ''; limpiarDetalle(); render(); };
 function renderSeg(rows, enPlaza = rows) {
   const ps = PLATS.filter(p => rows.some(r => r.plat === p));
   $('seg').innerHTML = [['', 'Todas', enPlaza.length], ...ps.map(p => [p, PL[p], enPlaza.filter(r => r.plat === p).length])]
-    .map(([v, l, n]) => `<button class="${F.plat === v ? 'on' : ''}${n ? '' : ' zero'}" data-p="${v}" title="${l}: ${n} folio${n === 1 ? '' : 's'}">${v === 'ATI' ? 'ATI' : l}<span class="cnt">${n}</span></button>`).join('');
+    .map(([v, l, n]) => `<button class="${F.plat === v ? 'on' : ''}${n ? '' : ' zero'}" data-p="${v}" title="${l}: ${n} folio${n === 1 ? '' : 's'}"><span class="lf">${v === 'ATI' ? 'ATI' : l}</span><span class="ls">${v ? (v === 'PFS' ? 'PFS' : PL_SHORT[v]) : 'Todas'}</span><span class="cnt">${n}</span></button>`).join('');
   $('seg').querySelectorAll('button').forEach(b => b.onclick = () => { F.plat = b.dataset.p; limpiarDetalle(); render(); });
   moveSegInd();
 }
@@ -1964,8 +1998,10 @@ function moveSegInd() {
   const seg = $('seg'), on = seg.querySelector('button.on'); if (!on) return;
   let ind = seg.querySelector('.seg-ind');
   if (!ind) { ind = document.createElement('span'); ind.className = 'seg-ind'; seg.prepend(ind); }
-  seg.classList.remove('tight', 'wrap');
+  // si no caben: primero más juntas, luego con nombre corto (Admvo, L2, PFS) y solo al final en dos filas
+  seg.classList.remove('tight', 'corto', 'wrap');
   if (seg.scrollWidth > seg.clientWidth) seg.classList.add('tight');
+  if (seg.scrollWidth > seg.clientWidth) seg.classList.add('corto');
   if (seg.scrollWidth > seg.clientWidth) seg.classList.add('wrap');
   const prev = seg._ind, x = on.offsetLeft, y = on.offsetTop, w = on.offsetWidth, h = on.offsetHeight;
   const pill = p => { ind.style.transform = `translate(${p.x}px,${p.y}px)`; ind.style.width = p.w + 'px'; ind.style.height = p.h + 'px'; };
@@ -2012,6 +2048,8 @@ function renderPivot(rows) {
   }
   h += `<tr class="tot"><td colspan="3">Total general</td><td data-count="${rows.length}">${rows.length}</td><td></td></tr></tbody>`;
   $('piv').innerHTML = h; animateCounts($('piv'));
+  // con muchas filas (región grande) la tabla se vuelve más compacta para ver más de un vistazo
+  $('piv').classList.toggle('denso', $('piv').querySelectorAll('tr.ps').length > 40);
   $('piv').querySelectorAll('td.pzc').forEach(td => td.onclick = e => { e.stopPropagation(); F.plaza = F.plaza === td.dataset.pz ? '' : td.dataset.pz; limpiarDetalle(); render(); $('casesCard').scrollIntoView({ behavior: 'smooth' }); });
   $('piv').querySelectorAll('tr.ps').forEach(tr => tr.onclick = () => { F.asig = { a: tr.dataset.a, pz: tr.dataset.pz, p: tr.dataset.p }; renderCases(currentVis()); $('casesCard').scrollIntoView({ behavior: 'smooth' }); });
 }
@@ -2039,29 +2077,39 @@ function renderDist(rows) {
   const P = (rad, a) => `${(C + rad * Math.cos(a)).toFixed(2)} ${(C + rad * Math.sin(a)).toFixed(2)}`;
   const tipOf = x => tipFor(x.p, rows.filter(r => r.plaza === x.p), rows.length);
   // 4. dona "dibujada": cada plaza es un trazo de círculo que se dibuja en orden
-  const rm = (R + r0) / 2, L = 2 * Math.PI * rm, gap = c.length > 1 ? 3 : 0; let acc = 0;
+  // con más de 10 plazas: las 9 con más folios tienen su rebanada y el resto se junta en "Otras" (la leyenda las lista todas)
+  const MAXD = 9, agrupa = c.length > MAXD + 1, OTRAS_COL = '#9aa9c4';
+  const otras = agrupa ? c.slice(MAXD) : [];
+  const sl = agrupa ? [...c.slice(0, MAXD), { p: '', n: otras.reduce((a, b) => a + b.n, 0), otras: true }] : c;
+  const colOf = x => (agrupa && c.indexOf(x) >= MAXD) ? OTRAS_COL : colorAt(c.indexOf(x), sl.length);
+  const tipOtras = () => tipFor(`Otras ${otras.length} plazas`, rows.filter(r => otras.some(o => o.p === r.plaza)), rows.length);
+  const rm = (R + r0) / 2, L = 2 * Math.PI * rm, gap = sl.length > 1 ? 3 : 0; let acc = 0;
   svg += `<g transform="rotate(-90 ${C} ${C})">`;
-  c.forEach((x, i) => {
-    const col = colorAt(i, c.length), len = Math.max(1, L * x.n / tot - gap);
-    svg += `<circle class="dseg" cx="${C}" cy="${C}" r="${rm}" fill="none" stroke="${col}" stroke-width="${R - r0}"
+  sl.forEach((x, i) => {
+    const col = x.otras ? OTRAS_COL : colorAt(i, sl.length), len = Math.max(1, L * x.n / tot - gap);
+    svg += `<circle class="dseg${x.otras ? ' otras' : ''}" cx="${C}" cy="${C}" r="${rm}" fill="none" stroke="${col}" stroke-width="${R - r0}"
       stroke-dasharray="${len} ${L}" stroke-dashoffset="${-acc}" style="--L:${L.toFixed(1)};animation-delay:${(i * 0.16).toFixed(2)}s"
-      data-p="${esc(x.p)}" data-tip="${tipOf(x)}"/>`;
+      data-p="${esc(x.p)}" data-tip="${x.otras ? tipOtras() : tipOf(x)}"/>`;
     acc += L * x.n / tot;
   });
   svg += `</g>`;
   svg += `<text id="dnNum" x="${C}" y="${C + 4}" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937" pointer-events="none">${rows.length}</text><text id="dnLbl" x="${C}" y="${C + 22}" text-anchor="middle" font-size="12" fill="#6b7280" pointer-events="none">folios</text>`;
   $('dist').innerHTML = `<svg width="184" height="184" viewBox="0 0 184 184" role="img" aria-label="Folios por plaza">${svg}</svg>
-    <ul class="leg${c.length > 6 ? ' muchas' : ''}">${c.map((x, i) => `<li data-p="${esc(x.p)}" data-tip="${tipOf(x)}" class="${F.plaza === x.p ? 'on' : ''}"><span class="sw" style="background:${colorAt(i, c.length)}"></span>${esc(x.p.replace(/^Plaza\s+/i, ''))}<span class="num">${x.n}</span><span class="pct">${Math.round(x.n * 100 / tot)}%</span></li>`).join('')}</ul>`;
+    <ul class="leg${c.length > 6 ? ' muchas' : ''}">${c.map((x, i) => (agrupa && i === MAXD ? `<li class="leg-sep">Otras ${otras.length} plazas · ${sl[MAXD].n} folios</li>` : '') +
+      `<li data-p="${esc(x.p)}" data-tip="${tipOf(x)}" class="${F.plaza === x.p ? 'on' : ''}"><span class="sw" style="background:${colOf(x)}"></span>${esc(x.p.replace(/^Plaza\s+/i, ''))}<span class="num">${x.n}</span><span class="pct">${Math.round(x.n * 100 / tot)}%</span></li>`).join('')}</ul>`;
   // centro dinámico: al pasar por una plaza, el centro muestra sus folios
   const setCenter = (n, lbl, col) => { const a = $('dnNum'), b = $('dnLbl'); if (!a) return;
     a.textContent = n; b.textContent = lbl; a.style.fill = col || ''; a.classList.remove('dn-pop'); void a.getBBox(); a.classList.add('dn-pop'); };
-  $('dist').querySelectorAll('li,path,circle').forEach(el => {
+  $('dist').querySelectorAll('li[data-p],circle.dseg').forEach(el => {
+    if (el.classList.contains('otras')) {   // rebanada "Otras": muestra su total, no filtra
+      el.onmouseenter = () => setCenter(sl[MAXD].n, `Otras ${otras.length}`, OTRAS_COL);
+      el.onmouseleave = () => setCenter(rows.length, 'folios'); return;
+    }
     const x = c.find(z => z.p === el.dataset.p); if (!x) return;
-    const col = colorAt(c.indexOf(x), c.length);
-    el.onmouseenter = () => setCenter(x.n, x.p.replace(/^Plaza\s+/i, '').slice(0, 16), col);
+    el.onmouseenter = () => setCenter(x.n, x.p.replace(/^Plaza\s+/i, '').slice(0, 16), colOf(x));
     el.onmouseleave = () => setCenter(rows.length, 'folios');
+    el.onclick = () => { F.plaza = F.plaza === el.dataset.p ? '' : el.dataset.p; limpiarDetalle(); hideTip(); render(); };
   });
-  $('dist').querySelectorAll('li,path,circle').forEach(el => el.onclick = () => { F.plaza = F.plaza === el.dataset.p ? '' : el.dataset.p; limpiarDetalle(); hideTip(); render(); });
 }
 
 /* ===== 5. Alertas de prioridad alta ===== */
@@ -2206,6 +2254,7 @@ document.addEventListener('click', e => {
   if ($('cases').querySelector('tr.det:not(.cerrando)')) cerrarDetalles();
 });
 
+const CASOS_PASO = 150; let casosMax = CASOS_PASO, casosKey = '';
 function renderCases(rows, sorting) {
   $('cases').classList.toggle('sorting', !!sorting);   // al ordenar, sin desvanecido (las filas se deslizan)
   const q = norm(F.q);
@@ -2218,6 +2267,10 @@ function renderCases(rows, sorting) {
       return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'es')) * sort.dir;
     });
   $('cnt').textContent = `${list.length} folio${list.length === 1 ? '' : 's'}`;
+  // regiones grandes: se dibujan los primeros 150 folios y un botón para mostrar más (vuelve a 150 al cambiar filtros u orden)
+  const key = JSON.stringify([dataVer, F.region, F.plat, F.plaza, F.asig, F.falla, F.q, sort.k, sort.dir]);
+  if (key !== casosKey) { casosKey = key; casosMax = CASOS_PASO; }
+  const vistos = list.slice(0, casosMax), faltan = list.length - vistos.length;
   const maxRz = Math.max(1, ...rows.map(r => r.rezago ?? 0));   // escala de la mini barra
   const chips = [];
   if (F.plat) chips.push(['plat', PL[F.plat]]);
@@ -2228,13 +2281,15 @@ function renderCases(rows, sorting) {
   $('chips').querySelectorAll('button').forEach(b => b.onclick = () => { F[b.dataset.k] = ''; render(); });
   const COLS = [['folio','Folio'],['tienda','Tienda'],['plaza','Plaza'],['falla','Incidencia'],['prioridad','Prioridad'],['asignado','Asignado'],['plat','Plataforma'],['abierto','Abierto'],['exacto','Días rezago']];
   $('cases').innerHTML = `<thead><tr>${COLS.map(([k, l]) => `<th data-k="${k}" class="${sort.k === k ? 'sorted' : ''}" title="Ordenar por ${l}">${l}<span class="ar">${sort.k === k ? (sort.dir > 0 ? '▲' : '▼') : '↕'}</span></th>`).join('')}</tr></thead><tbody>` +
-    (list.length ? list.map((r, i) => `<tr data-i="${i}" data-f="${esc(r.folio)}" title="Clic para ver el detalle" class="row${i % 2 ? ' alt' : ''}${esAlerta(r) ? ' alerta' : ''}">
+    (list.length ? vistos.map((r, i) => `<tr data-i="${i}" data-f="${esc(r.folio)}" title="Clic para ver el detalle" class="row${i % 2 ? ' alt' : ''}${esAlerta(r) ? ' alerta' : ''}">
       <td class="folio"><a class="sn" href="${esc(snUrl(r.folio))}" target="_blank" rel="noopener" data-folio="${esc(r.folio)}" title="Abrir ${esc(r.folio)} en ServiceNow">${esc(r.folio)}${ic('ext')}</a>${btnCopiar(r.folio)}${esAlerta(r) ? `<span class="al" title="Alerta: prioridad ${esc(r.prioridad)} con ${r.rezago} días de rezago">${ic('bell', 12)}</span>` : ''}</td><td>${esc(r.tienda)}</td><td title="${esc(r.plaza)}">${esc(r.plaza.replace(/^Plaza\s+/i, ''))}</td><td><span class="fal-in">${ic(icoFalla(r.falla), 14)}<span>${esc(r.falla)}</span></span></td>
       <td class="prio-${esc(r.prioridad)}"><span class="prio-p p${r.prioNum}">${esc(r.prioridad)}</span></td><td>${persona(r.asignado, r.plat)}</td>
       <td>${plTag(r.plat)}</td>
       <td>${r.abierto ? (([d, h]) => `<span class="ab-d">${d}</span><span class="ab-h">${h || ''}</span>`)(fDT(r.abierto).split(', ')) : '—'}</td>
       <td class="c" title="${r.exacto == null ? '' : 'Exacto: ' + r.exacto.toFixed(4)}"><span class="dz"><span class="d ${sem(r.rezago)}">${r.rezago ?? '—'}</span><span class="mb"><i class="${sem(r.rezago)}" style="width:${r.rezago == null ? 0 : Math.max(4, r.rezago * 100 / maxRz)}%"></i></span></span></td></tr>`).join('')
-    : `<tr><td colspan="${COLS.length}" class="empty-row">No hay folios con estos filtros</td></tr>`) + '</tbody>';
+    : `<tr><td colspan="${COLS.length}" class="empty-row">No hay folios con estos filtros</td></tr>`) +
+    (faltan > 0 ? `<tr class="mas-casos noprint"><td colspan="${COLS.length}"><button type="button" class="more" id="casosMas">Mostrar ${Math.min(CASOS_PASO, faltan)} más · se ven ${vistos.length} de ${list.length}</button></td></tr>` : '') + '</tbody>';
+  if (faltan > 0) $('casosMas').onclick = () => { casosMax += CASOS_PASO; renderCases(rows); };
   $('cases').querySelectorAll('th').forEach(th => th.onclick = () => {
     // 6. ordenar con movimiento: cada fila se desliza de su posición anterior a la nueva
     const before = new Map([...$('cases').querySelectorAll('tr.row')].map(tr => [tr.dataset.f, tr.getBoundingClientRect().top]));
@@ -2475,7 +2530,8 @@ function renderCover(rows) {
       ${PLATS.filter(by).map(k => `<div class="pc-k"><span>${PL[k]}</span><b>${by(k)}</b><small>${Math.round(by(k) * 100 / (rows.length || 1))}%</small></div>`).join('')}
     </div>
     <div class="pc-cols">
-      <div><h3>Folios por plaza</h3><table>${plazas.map(([p, n]) => `<tr><td>${esc(p)}</td><td>${n}</td></tr>`).join('')}</table></div>
+      <div><h3>Folios por plaza</h3><table>${(plazas.length > 10 ? plazas.slice(0, 9) : plazas).map(([p, n]) => `<tr><td>${esc(p)}</td><td>${n}</td></tr>`).join('')}${
+        plazas.length > 10 ? `<tr><td>Otras ${plazas.length - 9} plazas</td><td>${plazas.slice(9).reduce((a, x) => a + x[1], 0)}</td></tr>` : ''}</table></div>
       <div><h3>Principales incidencias</h3><table>${fallas.slice(0, 6).map(([f, n]) => `<tr><td>${esc(f)}</td><td>${n}</td></tr>`).join('')}</table></div>
     </div>
     <p class="pc-foot">${esc(footText())}</p>`;

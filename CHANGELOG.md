@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- Pantalla de carga: leyenda al pie "Aplicativo desarrollado por Región Tijuana".
 - El panel del total (CI sin resolver) se puede copiar o descargar como imagen por separado: botones en su esquina que aparecen al pasar el mouse.
 - Optimización (el reporte se sentía lento): sin efecto de vidrio esmerilado en encabezado, barra de acciones y presentación; las filas de Casos activos ya no se tratan cada una como capa aparte; sin sombras con filtro en la dona ni en la tabla por plaza; las tarjetas ya no se elevan al pasar el mouse; el recuadro de detalle se actualiza una vez por cuadro; y la letra de internet se carga sin bloquear (si la red la bloquea, el reporte abre igual al instante).
 - Tarjetas de plaza en azul: 0-2 días azul claro, 3-6 días azul medio y el rojo solo para 7+ días; fondo, nombre y número de cada tarjeta en tonos de azul.

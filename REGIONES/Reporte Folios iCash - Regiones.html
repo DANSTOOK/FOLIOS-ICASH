@@ -1379,6 +1379,18 @@ body.dark .pzt-mas{color:#a9c1ff}
 .sum-pz.mini .pzt-mas{display:flex!important;flex-direction:row;gap:6px!important;padding:6px 10px!important}
 .sum-pz.mini .pzt-mas small{display:none}
 .sum-pz.mini .pzt-mas b{font-size:12px}
+/* los adornos de fondo de la pantalla de carga no deben crear desplazamiento horizontal en pantallas angostas */
+body{overflow-x:clip}
+/* crédito en el pie del reporte */
+.rfoot .cr-foot{display:inline-flex;align-items:center;gap:5px}
+.rfoot .cr-foot svg.ic{color:var(--acc)}
+.rfoot .cr-foot b{color:var(--acc-dark)}
+body.dark .rfoot .cr-foot b{color:#a9c1ff}
+/* copia modificada: aviso rojo arriba y marca de agua */
+.no-oficial-aviso{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 16px;background:#dc2626;color:#fff;font-size:13.5px}
+.no-oficial-aviso svg.ic{flex:none}
+body.no-oficial::after{content:"COPIA MODIFICADA";position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-24deg);z-index:90;pointer-events:none;
+  font-size:min(12vw,140px);font-weight:900;letter-spacing:4px;color:rgba(220,38,38,.08);white-space:nowrap}
 /* pestañas de plataforma: nombre corto cuando no caben (antes de partirse en dos filas) */
 #seg .ls{display:none}
 #seg.corto .lf{display:none}
@@ -1492,7 +1504,7 @@ body.present #dist .leg.muchas{max-height:calc(100vh - 260px)}
     <p class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>El archivo se procesa solo en tu equipo; no se envía a ningún servidor.</p>
     <div class="err" id="err"></div>
     <!-- crédito del aplicativo -->
-    <p class="credit"><i data-ic="pin" data-s="14"></i>Aplicativo desarrollado por <b>Región Tijuana</b></p>
+    <p class="credit" id="credit" data-cr></p>
   </section>
   <input type="file" id="file" accept=".xlsx,.csv" class="hidden">
 
@@ -1661,7 +1673,34 @@ const ic = (n, s) => `<svg class="ic" viewBox="0 0 24 24"${s ? ` style="--s:${s}
 { const v = document.getElementById('appVer'); if (v && v.textContent.includes('APP_VERSION')) v.textContent = 'versión local'; }
 const paintIcons =(root = document) => root.querySelectorAll('i[data-ic]').forEach(el => { el.outerHTML = ic(el.dataset.ic, el.dataset.s); });
 paintIcons();
-const PLATS = ['GLORY','ADMVO','ATIS','L2','ATI','PFS','OTRO'];
+
+/* ===== crédito del aplicativo (protegido) =====
+   El nombre va codificado y con huella. Si alguien lo cambia, lo borra de la pantalla o lo oculta,
+   el reporte muestra "Copia modificada · no es la versión oficial" y lo marca en imágenes y PDF. */
+const CREDITO = String.fromCharCode(...[8, 63, 61, 51, 169, 52, 122, 14, 51, 48, 47, 59, 52, 59].map(c => c ^ 0x5A));
+const huellaTxt = s => { let h = 0x811c9dc5; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h; };
+const creditoHTML = () => `${ic('pin', 14)}Aplicativo desarrollado por <b>${CREDITO}</b>`;   // CREDITO es fijo (sin caracteres especiales)
+let copiaModificada = false;
+function verificarCredito() {
+  let ok = huellaTxt(CREDITO) === 0x9781a0dd;
+  document.querySelectorAll('[data-cr]').forEach(el => {
+    const cs = getComputedStyle(el);
+    if (!el.textContent.includes(CREDITO) || cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.3 || parseFloat(cs.fontSize) < 8) ok = false;
+  });
+  if (document.querySelectorAll('[data-cr]').length < 1) ok = false;
+  copiaModificada = !ok;
+  document.body.classList.toggle('no-oficial', copiaModificada);
+  let b = document.getElementById('noOficial');
+  if (copiaModificada && !b) {
+    b = document.createElement('div'); b.id = 'noOficial'; b.className = 'no-oficial-aviso'; b.setAttribute('role', 'alert');
+    b.innerHTML = `${ic('alert', 16)}<span><b>Copia modificada.</b> Este archivo no es la versión oficial del aplicativo.</span>`;
+    document.body.prepend(b);
+  } else if (!copiaModificada && b) b.remove();
+}
+document.getElementById('credit').innerHTML = creditoHTML();
+setTimeout(verificarCredito, 0); setInterval(verificarCredito, 4000);
+
+const PLATS =['GLORY','ADMVO','ATIS','L2','ATI','PFS','OTRO'];
 const PL = { GLORY:'Glory', ADMVO:'Administrativo', ATIS:'ATIS', L2:'L2 Soporte', ATI:'ATI (Asesor TI)', PFS:'PFS TI', OTRO:'Otro' };
 const PL_SHORT = { GLORY:'Glory', ADMVO:'Admvo', ATIS:'ATIS', L2:'L2', ATI:'ATI', PFS:'PFS TI', OTRO:'Otro' };
 // colores de la dona: 12 distintos; si hubiera más plazas se generan tonos nuevos (nunca se repiten)
@@ -2507,10 +2546,12 @@ let generatedAt = new Date();
 const fmtD = d => d.toLocaleDateString('es-MX', { day:'2-digit', month:'2-digit', year:'numeric' });
 const fmtDT = d => d.toLocaleString('es-MX', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
 const appVer = () => { const v = $('appVer').textContent; return /local/.test(v) ? '' : ' · ' + v; };
-const footText = () => `Archivo: ${fileName} · Fecha del reporte: ${fmtD(corteDate())} · Generado: ${fmtDT(generatedAt)}${appVer()}`;
+// el pie de imágenes y PDF lleva el crédito (y la marca si la copia fue modificada)
+const footText = () => `Archivo: ${fileName} · Fecha del reporte: ${fmtD(corteDate())} · Generado: ${fmtDT(generatedAt)}${appVer()} · Desarrollado por ${CREDITO}${copiaModificada ? ' · COPIA MODIFICADA' : ''}`;
 function renderFoot() {
   $('rfoot').innerHTML = `<span>${ic('sheet', 14)} ${esc(fileName)}</span><span>${ic('calendar', 14)} Fecha del reporte: <b>${fmtD(corteDate())}</b></span>
-    <span>Generado: ${fmtDT(generatedAt)}</span><span>Estatus de folios iCash${esc(appVer())}</span>`;
+    <span>Generado: ${fmtDT(generatedAt)}</span><span>Estatus de folios iCash${esc(appVer())}</span><span class="cr-foot" data-cr>${creditoHTML()}</span>`;
+  verificarCredito();
 }
 
 /* ===== 4. portada del PDF (solo se ve al imprimir) ===== */
@@ -2580,7 +2621,7 @@ function startPresent() {
   $('phead').classList.remove('hidden'); $('pprog').classList.remove('hidden');
   // encabezado: región, plaza elegida y fecha del reporte
   const reg = F.region || uniq(active().map(r => r.region)).join(', ');
-  $('phSub').textContent = `${reg}${F.plaza ? ' · ' + F.plaza : ''} · al ${corteDate().toLocaleDateString('es-MX', { day:'numeric', month:'long', year:'numeric' })}`;
+  $('phSub').textContent = `${reg}${F.plaza ? ' · ' + F.plaza : ''} · al ${corteDate().toLocaleDateString('es-MX', { day:'numeric', month:'long', year:'numeric' })} · Desarrollado por ${CREDITO}`;
   document.querySelectorAll('#app .card.rv').forEach(c => c.classList.add('in'));   // todas visibles
   showSlide(0);
   const el = document.documentElement; if (el.requestFullscreen) el.requestFullscreen().catch(() => {});

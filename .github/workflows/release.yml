@@ -23,18 +23,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Preparar archivo de la versión
+      # El archivo que se publica va protegido (código comprimido y codificado, sin comentarios)
+      # y con su huella SHA-256: así se puede comprobar si una copia que circula es la oficial.
+      - name: Preparar archivo de la versión (protegido)
         run: |
           mkdir -p dist
-          cp "Reporte Folios iCash.html" "dist/Reporte-Folios-iCash-${GITHUB_REF_NAME}.html"
-          sed -i "s|__APP_VERSION__|${GITHUB_REF_NAME}|g" dist/*.html
+          node tools/proteger.js "Reporte Folios iCash.html" "dist/Reporte-Folios-iCash-${GITHUB_REF_NAME}.html" "${GITHUB_REF_NAME}"
 
       - name: Crear release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/*.html \
+          SHA=$(cut -d' ' -f1 dist/*.sha256.txt)
+          gh release create "$GITHUB_REF_NAME" dist/*.html dist/*.sha256.txt \
             --title "Folios iCash ${GITHUB_REF_NAME}" \
+            --notes "Huella SHA-256 del archivo oficial: \`${SHA}\`. Para comprobar una copia en Windows: Get-FileHash \"archivo.html\" -Algorithm SHA256 (debe dar exactamente esta huella)." \
             --generate-notes
 
   deploy:
@@ -49,8 +52,7 @@ jobs:
       - name: Preparar sitio
         run: |
           mkdir -p _site
-          cp "Reporte Folios iCash.html" _site/index.html
-          sed -i "s|__APP_VERSION__|${GITHUB_REF_NAME}|g" _site/index.html
+          node tools/proteger.js "Reporte Folios iCash.html" _site/index.html "${GITHUB_REF_NAME}"
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

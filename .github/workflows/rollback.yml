@@ -44,8 +44,13 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           mkdir -p _site
-          cp "Reporte Folios iCash.html" _site/index.html
-          sed -i "s|__APP_VERSION__|${VERSION} (rollback)|g" _site/index.html
+          # las versiones que ya traen el protector se publican protegidas; las anteriores, como estaban
+          if [ -f tools/proteger.js ]; then
+            node tools/proteger.js "Reporte Folios iCash.html" _site/index.html "${VERSION} (rollback)"
+          else
+            cp "Reporte Folios iCash.html" _site/index.html
+            sed -i "s|__APP_VERSION__|${VERSION} (rollback)|g" _site/index.html
+          fi
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

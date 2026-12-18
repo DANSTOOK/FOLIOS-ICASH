@@ -41,3 +41,27 @@ AJUSTE AUTOMÁTICO PARA REGIONES GRANDES
 - Total de 4 cifras (1,000 o más folios) con número más chico para caber.
 - Portada del PDF: con más de 10 plazas lista 9 y "Otras N plazas".
 - Probado con 1,400 folios, 16 plazas y 3 regiones.
+
+PROTECCIÓN DEL CRÉDITO "REGIÓN TIJUANA" (al compartir el archivo)
+Un HTML no se puede encriptar de verdad (el navegador tiene que poder leerlo),
+pero se hizo difícil quitar el crédito y se puede probar cuál es el original:
+
+1) Copia para compartir, con el código comprimido y codificado:
+   carpeta COMPARTIR\  ->  comparte SIEMPRE ese archivo, no el de trabajo.
+   Ahí "Región Tijuana" no aparece escrito, así que no se puede buscar y
+   reemplazar con un editor de texto. Para generarla otra vez después de
+   cambios (en la carpeta FOLIOS ICASH):
+     node tools\proteger.js "REGIONES\Reporte Folios iCash - Regiones.html" "REGIONES\COMPARTIR\Reporte Folios iCash - Regiones.html" "versión"
+
+2) Crédito en varios lugares y con candado: pantalla de carga, pie del
+   reporte, encabezado de la presentación, pie de cada imagen y portada del
+   PDF. Si alguien cambia el nombre, lo borra o lo oculta, el reporte muestra
+   "Copia modificada · no es la versión oficial", una marca de agua
+   "COPIA MODIFICADA" y lo anota en las imágenes y el PDF.
+
+3) Huella digital (SHA-256): junto a la copia para compartir hay un archivo
+   .sha256.txt con su huella, y cada versión publicada en GitHub la trae en
+   sus notas. Para comprobar una copia que circula, en PowerShell:
+     Get-FileHash "archivo.html" -Algorithm SHA256
+   Si la huella no coincide exactamente, esa copia fue modificada.
+   El historial de GitHub (fechas de cada cambio) prueba la autoría.

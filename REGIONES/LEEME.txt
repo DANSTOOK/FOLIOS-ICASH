@@ -1,0 +1,11 @@
+VERSIÓN PARA VARIAS REGIONES (en desarrollo)
+
+Esta carpeta tiene una copia del aplicativo para extenderlo a otras regiones
+sin modificar el reporte principal:
+
+- Reporte Folios iCash - Regiones.html  -> copia de trabajo para los cambios.
+- El reporte principal (Reporte Folios iCash.html, en la carpeta de arriba)
+  no se toca mientras se trabaja aquí.
+
+Los cambios de esta carpeta se guardan en la rama "regiones" del repositorio.
+Cuando la versión para regiones esté lista y probada, se integra a "main".
